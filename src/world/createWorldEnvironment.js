@@ -644,7 +644,7 @@ export function createWorldEnvironment(scene) {
     scene.add(monument);
     animators.push(...monAnims);
 
-    colliders.push({ x: mx, z: mz, radius: 3.3 });
+    colliders.push({ x: mx, z: mz, radius: 2.9 });
 
     // Overhead-legible ground-printed site plan label positioned cleanly beside each station!
     const labelTex = createGroundLabelTexture({
@@ -672,14 +672,14 @@ export function createWorldEnvironment(scene) {
     });
   });
 
-  // --- SPARSE ARCHITECTURAL SCALE-MODEL TREES & PERIMETER PLINTHS ---
+  // --- OUTER PERIMETER ARCHITECTURAL SCALE-MODEL TREES (No obstacles in the riding field!) ---
   const isClear = (x, z) => {
-    if (Math.abs(x) < 6.5 && z > -24 && z < 15) return false;
     const r = Math.hypot(x, z);
-    if (r > 15 && r < 34) return false;
+    // Keep the entire inner courtyard, circuit loop, and station monuments 100% clear of trees
+    if (r < 38) return false;
     for (const exp of WORLD_EXPERIENCES) {
-      if (Math.hypot(x - exp.position[0], z - exp.position[1]) < 10) return false;
-      if (Math.hypot(x - exp.monumentPosition[0], z - exp.monumentPosition[1]) < 7.5) return false;
+      if (Math.hypot(x - exp.position[0], z - exp.position[1]) < 14) return false;
+      if (Math.hypot(x - exp.monumentPosition[0], z - exp.monumentPosition[1]) < 9.5) return false;
     }
     return true;
   };
@@ -690,22 +690,17 @@ export function createWorldEnvironment(scene) {
     return (seed - 1) / 2147483646;
   };
 
-  for (let i = 0; i < 42; i++) {
-    const isInner = i < 10;
+  for (let i = 0; i < 38; i++) {
     const angle = rand() * Math.PI * 2;
-    const dist = isInner ? 6.5 + rand() * 7.5 : 37 + rand() * 24;
+    const dist = 39 + rand() * 22;
     const x = Math.cos(angle) * dist;
     const z = Math.sin(angle) * dist;
     if (!isClear(x, z)) continue;
 
-    const tree = createMaquetteTree(rand() > 0.5 ? 'column' : 'canopy', 0.78 + rand() * 0.45);
+    const tree = createMaquetteTree(rand() > 0.5 ? 'column' : 'canopy', 0.8 + rand() * 0.45);
     tree.position.set(x, 0, z);
     tree.rotation.y = rand() * Math.PI * 2;
     scene.add(tree);
-
-    if (dist < 46) {
-      colliders.push({ x, z, radius: 0.55 });
-    }
   }
 
   // Subtle distant low paper contour blocks framing the site plan

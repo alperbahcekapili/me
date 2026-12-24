@@ -436,7 +436,28 @@ const BikeWorld = ({ onSwitchToClassic }) => {
           }
         } else {
           const desiredYaw = Math.atan2(-dx, -dz);
-          const diff = normalizeAngle(desiredYaw - state.yaw);
+          let diff = normalizeAngle(desiredYaw - state.yaw);
+
+          // Predictive obstacle avoidance so autopilot gracefully steers around monument plinths
+          const fwdX = -Math.sin(state.yaw);
+          const fwdZ = -Math.cos(state.yaw);
+          for (let i = 0; i < world.colliders.length; i++) {
+            const col = world.colliders[i];
+            const toX = col.x - state.x;
+            const toZ = col.z - state.z;
+            const cDist = Math.hypot(toX, toZ);
+            const avoidR = col.radius + 3.2;
+            if (cDist < avoidR && cDist > 0.01) {
+              const along = toX * fwdX + toZ * fwdZ;
+              if (along > -0.5) {
+                // Cross product tells us whether collider is to left or right of heading
+                const side = fwdX * toZ - fwdZ * toX;
+                const avoidDir = side >= 0 ? 1 : -1;
+                diff += avoidDir * (1 - cDist / avoidR) * 1.4;
+              }
+            }
+          }
+
           steerInput = THREE.MathUtils.clamp(diff * 2.5, -1, 1);
 
           const cruiseSpeed = isFinal ? Math.min(18, Math.max(2.0, (dist - 1.2) * 1.15)) : 19;
@@ -500,7 +521,8 @@ const BikeWorld = ({ onSwitchToClassic }) => {
         state.speed *= 0.92;
       }
 
-      const bikeRadius = 1.25;
+      // Smooth tangential slide & yaw deflection around monument plinths so bike never gets pinned/stuck
+      const bikeRadius = 1.15;
       for (let i = 0; i < world.colliders.length; i++) {
         const col = world.colliders[i];
         const cdx = state.x - col.x;
@@ -508,10 +530,20 @@ const BikeWorld = ({ onSwitchToClassic }) => {
         const dist = Math.hypot(cdx, cdz);
         const minDist = col.radius + bikeRadius;
         if (dist < minDist && dist > 0.001) {
+          const nx = cdx / dist;
+          const nz = cdz / dist;
           const push = minDist - dist;
-          state.x += (cdx / dist) * push;
-          state.z += (cdz / dist) * push;
-          state.speed *= 0.86;
+          state.x += nx * push;
+          state.z += nz * push;
+
+          // Gently deflect heading along the tangent so holding throttle glides smoothly around the plinth
+          const inward = -(fx * nx + fz * nz);
+          if (inward > 0 && state.speed > 0.2) {
+            const cross = fx * nz - fz * nx;
+            const slideSign = cross >= 0 ? -1 : 1;
+            state.yaw = normalizeAngle(state.yaw + slideSign * inward * 3.4 * dt);
+            state.speed *= 0.96;
+          }
         }
       }
 
