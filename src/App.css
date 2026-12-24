@@ -12,21 +12,51 @@ html,
 body {
   height: 100%;
   margin: 0;
-  background: linear-gradient(135deg, #1e293b, #334155);
+  background: #F3EFE6;
+  color: #161513;
 }
 
 .site-footer {
   margin-top: 0;
   text-align: center;
-  padding: 2rem 1.5rem 1rem 1.5rem;
-  /* reduced bottom padding */
-  color: var(--text-secondary);
-  font-size: 0.88rem;
-  font-weight: 600;
-  border-top: 1px solid rgba(0, 0, 0, 0.05);
-  background: rgba(255, 255, 255, 0.4);
+  padding: 2rem 1.5rem 1.25rem 1.5rem;
+  color: #8A857B;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-top: 1px solid #CBC4B5;
+  background: #F3EFE6;
 }
 
 .flex-spacer {
   flex: 1;
+}
+
+.classic-mode-banner {
+  position: fixed;
+  top: 20px;
+  right: 4vw;
+  z-index: 60;
+}
+
+.enter-3d-btn {
+  appearance: none;
+  border: 1px solid #161513;
+  background: #161513;
+  color: #F3EFE6;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 10px 16px;
+  border-radius: 0;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.enter-3d-btn:hover {
+  background: #F3EFE6;
+  color: #161513;
 }
